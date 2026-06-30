@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>饮食与训练计划</title>
+  <style>
+    :root {
+      --bg: #071217;
+      --card: #0f222b;
+      --card2: #102b35;
+      --text: #eaf7fb;
+      --muted: #9fb8c1;
+      --accent: #36e6a1;
+      --accent2: #4cc9f0;
+      --warn: #ffcc66;
+      --danger: #ff7a7a;
+      --line: rgba(255,255,255,.1);
+      --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(76, 201, 240, .18), transparent 35%),
+        radial-gradient(circle at top right, rgba(54, 230, 161, .14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 56px;
+    }
+
+    .hero {
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(15,34,43,.95), rgba(9,25,32,.92));
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .section {
+      margin-top: 28px;
+      padding: 28px;
+      background: rgba(15,34,43,.88);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(54, 230, 161, .15);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(54, 230, 161, .25);
+    }
+
+    h2, h3 {
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    h2 {
+      font-size: 26px;
+    }
+
+    h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .input-card, .result-card, .info-card {
+      background: rgba(16,43,53,.9);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      background: rgba(0,0,0,.2);
+      color: var(--text);
+      font-size: 16px;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(54,230,161,.65);
+      box-shadow: 0 0 0 4px rgba(54,230,161,.1);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      color: #062016;
+      background: linear-gradient(135deg, var(--accent), #a4ffcf);
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--line);
+    }
+
+    .result-main {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .metric {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid var(--line);
+    }
+
+    .metric .name {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric .value {
+      font-size: 26px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .macro {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+    }
+
+    .macro strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .macro span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .highlight {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(76,201,240,.12);
+      border: 1px solid rgba(76,201,240,.25);
+      color: #dff8ff;
+      margin-top: 14px;
+    }
+
+    .warning {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,204,102,.12);
+      border: 1px solid rgba(255,204,102,.28);
+      color: #fff2cc;
+      margin-top: 14px;
+    }
+
+    .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(0,0,0,.25);
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #c8ffe6;
+      overflow-x: auto;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .plan-card {
+      background: rgba(16,43,53,.9);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .plan-card ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    .plan-card li {
+      margin: 6px 0;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(54, 230, 161, .14);
+      color: var(--accent);
+      border: 1px solid rgba(54, 230, 161, .3);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .video-link:hover {
+      background: rgba(54, 230, 161, .22);
+      transform: translateY(-1px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent);
+      background: rgba(54,230,161,.08);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 26px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .grid, .cards, .result-main, .macro-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero, .section {
+        padding: 22px;
+      }
+
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header class="hero">
+      <h1>饮食与训练计划</h1>
+      <p>根据体重、体脂率和运动强度，自动计算基础代谢、总消耗，并按“大基数 / 中小基数”给出每日饮食建议。下方整理了倒金字塔训练安排。</p>
+    </header>
+
+    <section class="section" id="diet">
+      <div class="section-title">
+        <span class="badge">上半部分</span>
+        <h2>饮食计划计算器</h2>
+      </div>
+
+      <div class="grid">
+        <div class="input-card">
+          <h3>输入你的基础数据</h3>
+
+          <div class="field">
+            <label for="weight">体重 KG</label>
+            <input id="weight" type="number" inputmode="decimal" min="1" step="0.1" value="80" />
+          </div>
+
+          <div class="field">
+            <label for="bodyFat">体脂率 %</label>
+            <input id="bodyFat" type="number" inputmode="decimal" min="1" max="80" step="0.1" value="25" />
+          </div>
+
+          <div class="field">
+            <label for="activity">日常运动强度</label>
+            <select id="activity">
+              <option value="1.2">久坐 / 没有运动习惯：BMR × 1.2</option>
+              <option value="1.375">低强度运动 / 一周 1～3 天：BMR × 1.375</option>
+              <option value="1.55" selected>中强度运动 / 一周 3～5 天：BMR × 1.55</option>
+              <option value="1.725">高强度运动 / 一周 6～7 天：BMR × 1.725</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="goal">饮食目标</label>
+            <select id="goal">
+              <option value="maintain" selected>维持体重：总消耗不变</option>
+              <option value="cut10">温和减脂：总消耗 -10%</option>
+              <option value="cut15">标准减脂：总消耗 -15%</option>
+              <option value="gain10">增肌：总消耗 +10%</option>
+            </select>
+          </div>
+
+          <div class="button-row">
+            <button id="calculateBtn" type="button">计算饮食建议</button>
+            <button id="resetBtn" class="secondary" type="button">恢复示例</button>
+          </div>
+
+          <div class="warning">
+            说明：这里用的是你文件里的公式和最低营养参考值。实际饮食还要结合训练表现、体重变化、睡眠和恢复状态调整。
+          </div>
+        </div>
+
+        <div class="result-card">
+          <h3>计算结果</h3>
+
+          <div class="result-main">
+            <div class="metric">
+              <div class="name">瘦体重</div>
+              <div class="value" id="leanMass">-</div>
+            </div>
+            <div class="metric">
+              <div class="name">基础代谢 BMR</div>
+              <div class="value" id="bmr">-</div>
+            </div>
+            <div class="metric">
+              <div class="name">总消耗 TDEE</div>
+              <div class="value" id="tdee">-</div>
+            </div>
+          </div>
+
+          <div class="highlight" id="bodyType">请输入数据后计算。</div>
+
+          <div class="macro-grid">
+            <div class="macro">
+              <strong id="carb">-</strong>
+              <span>碳水 / 天</span>
+            </div>
+            <div class="macro">
+              <strong id="protein">-</strong>
+              <span>蛋白质 / 天</span>
+            </div>
+            <div class="macro">
+              <strong id="fat">-</strong>
+              <span>脂肪 / 天</span>
+            </div>
+          </div>
+
+          <div class="highlight" id="calorieCheck">等待计算。</div>
+        </div>
+      </div>
+
+      <div class="cards" style="margin-top: 18px;">
+        <div class="info-card">
+          <h3>使用公式</h3>
+          <div class="formula">瘦体重 =（100% - 体脂率）× 体重</div>
+          <br />
+          <div class="formula">基础代谢 BMR = 370 + 21.6 × 瘦体重</div>
+          <br />
+          <div class="formula">总消耗 TDEE = BMR × 活动系数</div>
+        </div>
+
+        <div class="info-card">
+          <h3>热量换算</h3>
+          <table>
+            <tr>
+              <th>营养素</th>
+              <th>每 1g 热量</th>
+            </tr>
+            <tr>
+              <td>碳水</td>
+              <td>4 大卡</td>
+            </tr>
+            <tr>
+              <td>蛋白质</td>
+              <td>4 大卡</td>
+            </tr>
+            <tr>
+              <td>脂肪</td>
+              <td>9 大卡</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <table>
+        <tr>
+          <th>分类</th>
+          <th>判断方式</th>
+          <th>每日最低参考</th>
+        </tr>
+        <tr>
+          <td>中小基数</td>
+          <td>体脂率 25% 以下</td>
+          <td>碳水 ≥ 2g/kg；蛋白质 ≥ 1.8g/kg；脂肪 ≥ 0.8g/kg</td>
+        </tr>
+        <tr>
+          <td>大基数</td>
+          <td>体脂率 25% 以上</td>
+          <td>碳水 ≥ 1.5g/kg；蛋白质 ≥ 1.5g/kg；脂肪 ≥ 0.5g/kg</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="section" id="training">
+      <div class="section-title">
+        <span class="badge">下半部分</span>
+        <h2>训练计划整理</h2>
+      </div>
+
+      <div class="cards">
+        <div class="plan-card">
+          <h3>训练理念：倒金字塔力量训练</h3>
+          <p>完成 531 热身后，使用 5～7 次极限重量进行做组训练。第一组重量最高，后续根据状态略微降低重量。</p>
+          <div class="formula">示例：卧推 80kg × 7，80kg × 5，75kg × 7</div>
+          <ul>
+            <li>自然健身增肌和做组力量提升高度相关。</li>
+            <li>建议配合练一休一，否则容易恢复不及时。</li>
+            <li>组间休息拉长：新手 3～5 分钟，老手 5～8 分钟。</li>
+            <li>倒金字塔只用于每次训练的第一个主项动作。</li>
+          </ul>
+          <a class="video-link" href="https://www.douyin.com/user/MS4wLjABAAAAf0k55CZCJ9B29SwXuSBlPLYDeWgkwHkb8_DOqBkzhUuygC0tKTd3A03Ocib5jA1R?from_tab_name=main&modal_id=7207038323150327043&showSubTab=compilation" target="_blank" rel="noopener noreferrer">
+            点击查看参考视频
+          </a>
+        </div>
+
+        <div class="plan-card">
+          <h3>531 热身</h3>
+          <p>以当天极限做组重量为基准，逐步热身，不要一上来就冲正式组。</p>
+          <div class="formula">60% × 5次 → 75% × 3次 → 90% × 1次</div>
+          <p class="small">以卧推举例，极限做组重量为 80kg。空杆 × 7 → 50kg × 5 → 60kg × 3 → 75kg × 1，最后根据热身状态决定当天正式组训练重量。</p>
+        </div>
+      </div>
+
+      <table>
+        <tr>
+          <th>训练日</th>
+          <th>主项动作</th>
+          <th>辅助动作</th>
+        </tr>
+        <tr>
+          <td>胸</td>
+          <td>杠铃卧推：倒金字塔 757</td>
+          <td>上斜哑铃卧推 8次×3组；双杠臂屈伸 8次×3组；蝴蝶机夹胸 / 绳索夹胸 8次×3组</td>
+        </tr>
+        <tr>
+          <td>背</td>
+          <td>高位下拉 / 负重引体向上：倒金字塔 757</td>
+          <td>正手杠铃划船 8次×3组；绳索划船 8次×3组；反手杠铃划船 / 反手引体向上 8次×3组</td>
+        </tr>
+        <tr>
+          <td>肩</td>
+          <td>哑铃推肩：倒金字塔 757</td>
+          <td>哑铃侧平举 8次×4组；蝴蝶机反向飞鸟 8次×4组；阿诺德推肩 8次×4组</td>
+        </tr>
+        <tr>
+          <td>腿</td>
+          <td>深蹲：倒金字塔 757</td>
+          <td>坐姿腿前屈 8次×3组；罗马尼亚硬拉 8次×3组；坐姿髋外展 / 臀推 8次×3组</td>
+        </tr>
+      </table>
+
+      <div class="cards" style="margin-top: 18px;">
+        <div class="plan-card">
+          <h3>整体安排</h3>
+          <p>胸 → 背 → 肩 → 腿，每个部位训练之间插入 1～2 个休息日，最终以恢复状态为准。</p>
+          <div class="highlight">核心训练：悬垂举腿 / 蝴蝶卷腹，可以放在练腿后或休息日。</div>
+        </div>
+
+        <div class="plan-card">
+          <h3>休息日原则</h3>
+          <p>休息日不做力量训练或高强度有氧，可以选择低强度有氧，例如坡度 12、速度 3 的爬坡，或者日常行走一万步。</p>
+          <div class="warning">重点：休息日不是偷懒，而是给肌肉和神经系统恢复时间。</div>
+        </div>
+      </div>
+
+      <div class="cards" style="margin-top: 18px;">
+        <div class="plan-card" style="grid-column: 1 / -1;">
+          <h3>动作要点参考</h3>
+          <p>动作细节和标准姿势可以查看 <strong>凯圣王</strong>、<strong>Gandy</strong>、<strong>自强不息归来</strong> 等博主的教学内容。</p>
+          <div class="highlight">建议重点看：发力感、动作轨迹、关节角度、常见错误和安全注意事项。不要只看重量，先把动作做标准。</div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">本页面根据你的文本内容整理生成，仅作为训练与饮食记录工具，不替代医生或营养师建议。</p>
+  </main>
+
+  <script>
+    function round(num, digits = 0) {
+      return Number(num).toFixed(digits);
+    }
+
+    function calculate() {
+      const weight = parseFloat(document.getElementById("weight").value);
+      const bodyFat = parseFloat(document.getElementById("bodyFat").value);
+      const activity = parseFloat(document.getElementById("activity").value);
+      const goal = document.getElementById("goal").value;
+
+      if (!weight || !bodyFat || weight <= 0 || bodyFat <= 0 || bodyFat >= 80) {
+        alert("请输入合理的体重和体脂率。");
+        return;
+      }
+
+      const leanMass = (1 - bodyFat / 100) * weight;
+      const bmr = 370 + 21.6 * leanMass;
+      const tdee = bmr * activity;
+
+      let targetCalories = tdee;
+      let goalText = "维持体重";
+      if (goal === "cut10") {
+        targetCalories = tdee * 0.9;
+        goalText = "温和减脂";
+      } else if (goal === "cut15") {
+        targetCalories = tdee * 0.85;
+        goalText = "标准减脂";
+      } else if (goal === "gain10") {
+        targetCalories = tdee * 1.1;
+        goalText = "增肌";
+      }
+
+      const isLargeBase = bodyFat >= 25;
+
+      const carbPerKg = isLargeBase ? 1.5 : 2;
+      const proteinPerKg = isLargeBase ? 1.5 : 1.8;
+      const fatPerKg = isLargeBase ? 0.5 : 0.8;
+
+      const carbGram = weight * carbPerKg;
+      const proteinGram = weight * proteinPerKg;
+      const fatGram = weight * fatPerKg;
+
+      const macroCalories = carbGram * 4 + proteinGram * 4 + fatGram * 9;
+      const remainingCalories = targetCalories - macroCalories;
+
+      document.getElementById("leanMass").textContent = round(leanMass, 1) + "kg";
+      document.getElementById("bmr").textContent = round(bmr) + " kcal";
+      document.getElementById("tdee").textContent = round(tdee) + " kcal";
+
+      document.getElementById("bodyType").innerHTML =
+        `你的体脂率为 <b>${round(bodyFat, 1)}%</b>，当前按 <b>${isLargeBase ? "大基数" : "中小基数"}</b> 参考计算。` +
+        ` 目标为 <b>${goalText}</b>，建议目标热量约 <b>${round(targetCalories)} kcal/天</b>。`;
+
+      document.getElementById("carb").textContent = `≥ ${round(carbGram)}g`;
+      document.getElementById("protein").textContent = `≥ ${round(proteinGram)}g`;
+      document.getElementById("fat").textContent = `≥ ${round(fatGram)}g`;
+
+      const checkEl = document.getElementById("calorieCheck");
+      if (remainingCalories >= 0) {
+        checkEl.innerHTML =
+          `以上最低营养摄入约占 <b>${round(macroCalories)} kcal</b>，距离目标热量还剩约 <b>${round(remainingCalories)} kcal</b>。` +
+          ` 剩余热量可以优先补充碳水，也可以根据饱腹感适当增加脂肪。`;
+      } else {
+        checkEl.innerHTML =
+          `注意：以上最低营养摄入约为 <b>${round(macroCalories)} kcal</b>，已经超过当前目标热量约 <b>${Math.abs(round(remainingCalories))} kcal</b>。` +
+          ` 如果你在减脂，建议不要把热量缺口设得太狠，或者重新检查体脂率、运动强度和目标设置。`;
+      }
+    }
+
+    function resetDemo() {
+      document.getElementById("weight").value = 80;
+      document.getElementById("bodyFat").value = 25;
+      document.getElementById("activity").value = 1.55;
+      document.getElementById("goal").value = "maintain";
+      calculate();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const calculateBtn = document.getElementById("calculateBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const fields = ["weight", "bodyFat", "activity", "goal"];
+
+      if (calculateBtn) {
+        calculateBtn.addEventListener("click", calculate);
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetDemo);
+      }
+
+      fields.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      calculate();
+    });
+  </script>
+</body>
+</html>
